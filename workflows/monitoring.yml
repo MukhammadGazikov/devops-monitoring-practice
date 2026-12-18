@@ -1,0 +1,25 @@
+name: Validate and deploy monitoring
+on:
+  push:
+    branches: [monitoring]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: practice6-monitoring
+jobs:
+  monitoring:
+    runs-on: [self-hosted, Windows, X64, devops-practice-3]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate, deploy and verify
+        shell: pwsh
+        env:
+          PG_EXPORTER_PASSWORD: ${{ secrets.PG_EXPORTER_PASSWORD }}
+          GRAFANA_PASSWORD: ${{ secrets.GRAFANA_PASSWORD }}
+          MATTERMOST_WEBHOOK_URL: ${{ secrets.MATTERMOST_WEBHOOK_URL }}
+        run: |
+          $env:P6_CONFIG_DIR = Join-Path (Split-Path (Split-Path $env:GITHUB_WORKSPACE)) 'practice6-config'
+          ./deploy.ps1

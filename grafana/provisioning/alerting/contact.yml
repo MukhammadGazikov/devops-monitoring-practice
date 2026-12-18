@@ -1,0 +1,18 @@
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: Mattermost
+    receivers:
+      - uid: practice6-mm
+        type: slack
+        settings:
+          url: $MATTERMOST_WEBHOOK_URL
+          recipient: migration
+        disableResolveMessage: false
+policies:
+  - orgId: 1
+    receiver: Mattermost
+    group_by: [alertname]
+    group_wait: 0s
+    group_interval: 15s
+    repeat_interval: 4h

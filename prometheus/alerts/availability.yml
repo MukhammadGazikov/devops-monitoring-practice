@@ -1,0 +1,38 @@
+groups:
+  - name: availability
+    rules:
+      - alert: ScrapeTargetDown
+        expr: up == 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "Scrape target {{ $labels.job }} is unavailable"
+      - alert: PracticeDatabaseDown
+        expr: pg_up{job="postgres"} == 0 or up{job="postgres"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Practice 2 PostgreSQL is unavailable"
+      - alert: HostHighCpu
+        expr: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle",job="node"}[5m]))) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Docker host CPU usage exceeds 90%"
+      - alert: HostDiskAlmostFull
+        expr: node_filesystem_avail_bytes{job="node",mountpoint="/"} / node_filesystem_size_bytes{job="node",mountpoint="/"} < 0.1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Docker host root filesystem has less than 10% free space"
+      - alert: PostgresManyConnections
+        expr: pg_stat_database_numbackends{job="postgres",datname="appdb"} > 50
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Practice 2 PostgreSQL has more than 50 connections"

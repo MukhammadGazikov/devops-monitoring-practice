@@ -1,0 +1,24 @@
+name: Monitoring configuration validation
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check Compose, configuration and alert rules
+        shell: bash
+        run: |
+          export PG_EXPORTER_PASSWORD=$(openssl rand -hex 16)
+          export GRAFANA_PASSWORD=$(openssl rand -hex 16)
+          export MATTERMOST_WEBHOOK_URL=http://mattermost:8065/hooks/validation-placeholder
+          docker compose -f docker-compose.monitoring.yml config -q
+          docker run --rm --entrypoint /bin/promtool             -v "$(pwd)/prometheus:/etc/prometheus:ro" prom/prometheus:v2.53.0             check config /etc/prometheus/prometheus.yml
+          docker run --rm --entrypoint /bin/promtool             -v "$(pwd)/prometheus:/etc/prometheus:ro" prom/prometheus:v2.53.0             check rules /etc/prometheus/alerts/availability.yml
